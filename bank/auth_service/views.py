@@ -1017,6 +1017,15 @@ class KYCReviewView(APIView):
             # Enhanced filtering
             status_filter = request.query_params.get('status')
             user_email = request.query_params.get('user_email')
+            search = request.query_params.get('search')
+
+            if search:
+                kyc_profiles = kyc_profiles.filter(
+                    Q(user__first_name__icontains=search) |
+                    Q(user__last_name__icontains=search) |
+                    Q(user__email__icontains=search) |
+                    Q(id_no__icontains=search)
+                )
             
             if status_filter:
                 kyc_profiles = kyc_profiles.filter(verification_status=status_filter)
@@ -1036,19 +1045,19 @@ class KYCReviewView(APIView):
                 {"error": "Unable to fetch KYC profiles"}, 
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR
             )
-
-    def patch(self, request):
+class HandleKycReview(APIView):
+    permission_classes = [IsAuthenticated, ReviewKycPermissions]
+    def patch(self, request,kyc_profile_id):
         try:
-            kyc_profile_id = request.data.get('kyc_profile_id')
             new_status = request.data.get('status')
             notes = request.data.get('notes', '')
 
-            # Validation
-            if not kyc_profile_id:
-                return Response(
-                    {"error": "KYC profile ID is required"}, 
-                    status=status.HTTP_400_BAD_REQUEST
-                )
+            # # Validation
+            # if not kyc_profile_id:
+            #     return Response(
+            #         {"error": "KYC profile ID is required"}, 
+            #         status=status.HTTP_400_BAD_REQUEST
+            #     )
             
             if not new_status:
                 return Response(

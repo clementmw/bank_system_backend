@@ -24,6 +24,7 @@ urlpatterns = [
     path('employee/creation/', HandleEmployeeAccount.as_view(), name='employee account creation'),
     path('employee/manage/<str:emp_id>/', ManageEmployeeAccount.as_view(), name='manage employees'),
     path('employee/kyc/review/', KYCReviewView.as_view(), name='kyc review'),
+    path('employee/kyc/review/<str:kyc_profile_id>/', HandleKycReview.as_view(), name='kyc review detail'),
     path('audit/logs/<str:user_id>/', AuditLogEmployeesView.as_view(), name='audit logs'),
     
 
