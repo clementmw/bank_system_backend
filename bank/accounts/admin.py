@@ -11,7 +11,8 @@ class AccountTypeAdmin(admin.ModelAdmin):
 @admin.register(Account)
 class AccountAdmin(admin.ModelAdmin):
     list_display =[field.name for field in Account._meta.fields]
-    search_fields = ("account_number","customer")
+    search_fields = ("account_number","customer__user__email")
+    ordering = ("-balance","-created_at","-updated_at")
 
     def save(self, *args, **kwargs):
         if not self.account_number:

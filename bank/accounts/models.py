@@ -97,7 +97,7 @@ class Account(BaseModel):
         ('CUSTOMER', 'Customer Account'),
         ('INTERNAL', 'Internal / System Account'),
     )
-    
+    account_name = models.CharField(max_length=100, blank=True) #represents unique acc name = eg clement & wanjiru 
     category = models.CharField(max_length=20, choices=ACCOUNT_CATEGORY_CHOICES, default='CUSTOMER')
     account_number = models.CharField(max_length=20, unique=True, db_index=True)
     customer = models.ForeignKey(CustomerProfile, on_delete=models.PROTECT, related_name='accounts', null=True,blank=True)
