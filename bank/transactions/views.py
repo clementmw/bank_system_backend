@@ -26,6 +26,9 @@ from .services import utility,validations
 from django.db import transaction as db_transaction
 import logging
 import requests
+from decouple import config
+from transactions.services.sms import handle_sms_trigger
+
 
 logger = logging.getLogger(__name__)
 
@@ -700,13 +703,29 @@ class HandleInternalTransaction(APIView):
                     metadata={'request_params': request.data},
                     initiated_by=user,
                     transaction_ref=generate_transaction_ref(),
-                    fee = fee
+                    fee = fee,
+                    completed_at = timezone.now()
                 )
                 logger.debug(f"Transaction object created: {trans.id}")
 
                 if fraud_log:
                     fraud_log.transaction = trans
                     fraud_log.save(update_fields=['transaction'])
+
+
+                # if transaction is successfull send sms to the client for success
+                if trans:
+                    # send sms function
+                    tr_time = trans.completed_at.strftime("%H:%M:%S")
+                    tr_date = trans.completed_at.strftime("%Y-%m-%d")
+                    handle_sms_trigger(
+                        sending_to=source_acc.customer.phone_number,
+                        message=f'Hello {source_acc.customer.user.first_name}, Ksh{amount} has successfully been deposited to Evergreen Account in favour of {dest_acc.account_name}. Ref.Number {trans.transaction_ref} on {tr_date} at {tr_time}.Thank You ',
+                    )
+                    handle_sms_trigger(
+                        sending_to=dest_acc.customer.phone_number,
+                        message=f'Hello {dest_acc.customer.user.first_name}, Ksh{amount} has successfully been deposited from Evergreen Account {source_acc.account_name}. Ref.Number {trans.transaction_ref} on {tr_date} at {tr_time}.Thank You ',
+                    )
                 
                 # execute transaction
                 logger.debug(f"Executing transaction")
@@ -862,3 +881,19 @@ class HandleTransactionHistory(APIView):
 
 
 
+class HandleSmsTrigger(APIView):
+    def post(self,request):
+
+        try:
+            handle_sms_trigger(
+                sending_to=request.data.get('to'),
+                message=request.data.get('message'),
+                channel=request.data.get('channel'),
+                type=request.data.get('type')
+            )
+            return Response(
+                {"message": "SMS trigger processed successfully"},
+                status=status.HTTP_200_OK
+            )
+        except Exception as e:
+            logger.error(f"error{e!s}")
