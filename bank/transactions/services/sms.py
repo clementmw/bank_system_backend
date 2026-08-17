@@ -8,29 +8,6 @@ from django.conf import settings
 
 logger = logging.getLogger(__name__)
 
-import requests
-
-# response = requests.post(
-#     "https://sozuri.net/api/v1/messaging",
-#     headers={
-#         "Authorization": "Bearer LOx5JPdqf0lvf45EZAQMJm85OSUzyxR9X9XDJ4PFxRqVrt9dx83cWiwfTQMF",
-#         "Content-Type": "application/json",
-#         "Accept": "application/json",
-#     },
-#     json={
-#         "project": "my project",
-#         "from": "Sozuri",
-#         "to": "2547251642xx,2547326971xx",
-#         "campaign": "Promo Nai",
-#         "channel": "sms",
-#         "message": "Test SMS.",
-#         "type": "promotional",
-#     },
-# )
-# print(response.json()'
-
-
-
 def handle_sms_trigger(sending_to,message):
     try:
         url = "https://sozuri.net/api/v1/messaging"
